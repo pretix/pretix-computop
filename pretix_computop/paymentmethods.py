@@ -1,8 +1,14 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .payment import (ComputopCC, ComputopEDD, ComputopGiropay, ComputopMethod,
-                      ComputopSettingsHolder, ComputopWero)
+from .payment import (
+    ComputopCC,
+    ComputopEDD,
+    ComputopGiropay,
+    ComputopMethod,
+    ComputopSettingsHolder,
+    ComputopWero,
+)
 
 payment_methods = [
     {
