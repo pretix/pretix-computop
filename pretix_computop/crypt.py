@@ -3,16 +3,18 @@ from typing import Tuple
 
 from Crypto.Cipher import Blowfish
 from Crypto.Util import Padding
+from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-
 def encrypt(key: bytes, plaintext: str) -> Tuple[str, int]:
-    cipher = Blowfish.new(key, Blowfish.MODE_ECB)
-    bs = Blowfish.block_size
-    padded_text = Padding.pad(plaintext.encode("UTF-8"), bs)
-    encrypted_text = cipher.encrypt(padded_text)
-    return b16encode(encrypted_text).decode(), len(plaintext)
+    cipher = Cipher(algorithms.Blowfish(key), mode=modes.ECB())
+    encryptor = cipher.encryptor()
 
+    padder = padding.PKCS7(algorithms.Blowfish.block_size).padder()
+    padded_text = padder.update(plaintext.encode("UTF-8")) + padder.finalize()
+
+    encrypted_text = encryptor.update(padded_text) + encryptor.finalize()
+    return b16encode(encrypted_text).decode(), len(plaintext)
 
 def decrypt(key: bytes, ciphertext):
     cipher = Blowfish.new(key, Blowfish.MODE_ECB)
