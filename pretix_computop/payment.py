@@ -254,7 +254,7 @@ class ComputopMethod(BasePaymentProvider):
         return dict(parse_qsl(payload))
 
     def process_result(self, payment_or_refund, data, datasource=None):
-        if data['TransID'] != payment_or_refund.full_id:
+        if data["TransID"] != payment_or_refund.full_id:
             raise PaymentException(_("We had trouble processing your transaction."))
 
         if datasource:
@@ -375,7 +375,9 @@ class ComputopMethod(BasePaymentProvider):
             "plugins:pretix_{}:return".format(ident),
             kwargs={
                 "order": payment.order.code,
-                "hash": payment.order.tagged_secret("plugins:pretix_{}:return".format(ident)),
+                "hash": payment.order.tagged_secret(
+                    "plugins:pretix_{}:return".format(ident)
+                ),
                 "payment": payment.pk,
                 "payment_provider": ident,
             },
@@ -385,7 +387,9 @@ class ComputopMethod(BasePaymentProvider):
             "plugins:pretix_{}:notify".format(ident),
             kwargs={
                 "order": payment.order.code,
-                "hash": payment.order.tagged_secret("plugins:pretix_{}:notify".format(ident)),
+                "hash": payment.order.tagged_secret(
+                    "plugins:pretix_{}:notify".format(ident)
+                ),
                 "payment": payment.pk,
                 "payment_provider": ident,
             },
@@ -455,17 +459,21 @@ class ComputopCC(ComputopMethod):
             "walletdetection",
             forms.BooleanField(
                 label=mark_safe(
-                    _('Check for Apple Pay/Google Pay')
-                    + ' '
-                    + '<span class="label label-info">{}</span>'.format(_('experimental'))
+                    _("Check for Apple Pay/Google Pay")
+                    + " "
+                    + '<span class="label label-info">{}</span>'.format(
+                        _("experimental")
+                    )
                 ),
-                help_text=_("pretix will attempt to check if the customer's web browser supports wallet-based payment "
-                            "methods like Apple Pay or Google Pay and display them prominently with the credit card "
-                            "payment method. This detection does not take into consideration if Google Pay/Apple Pay "
-                            "has been disabled in the Stripe Dashboard."),
+                help_text=_(
+                    "pretix will attempt to check if the customer's web browser supports wallet-based payment "
+                    "methods like Apple Pay or Google Pay and display them prominently with the credit card "
+                    "payment method. This detection does not take into consideration if Google Pay/Apple Pay "
+                    "has been disabled in the Stripe Dashboard."
+                ),
                 initial=True,
                 required=False,
-            )
+            ),
         ),
     ]
 

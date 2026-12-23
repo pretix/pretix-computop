@@ -1,8 +1,9 @@
-from base64 import b16decode, b16encode
 from typing import Tuple
 
+from base64 import b16decode, b16encode
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
 
 def encrypt(key: bytes, plaintext: str) -> Tuple[str, int]:
     cipher = Cipher(algorithms.Blowfish(key), mode=modes.ECB())
