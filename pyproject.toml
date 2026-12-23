@@ -13,9 +13,7 @@ maintainers = [
     {name = "pretix team", email = "support@pretix.eu"},
 ]
 
-dependencies = [
-    "pycryptodome",
-]
+dependencies = []
 
 [project.entry-points."pretix.plugin"]
 pretix_computop = "pretix_computop:PretixPluginMeta"
