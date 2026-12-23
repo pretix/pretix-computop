@@ -228,7 +228,7 @@ payment_methods = [
         "public_name": _("WERO"),
         "verbose_name": _("WERO"),
         "baseclass": ComputopWero,
-    }
+    },
 ]
 
 

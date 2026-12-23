@@ -11,24 +11,30 @@ from pretix.base.models import Event, Order, OrderPayment, Organizer
 @pytest.fixture
 @scopes_disabled()
 def env():
-    o = Organizer.objects.create(name='Dummy', slug='dummy')
+    o = Organizer.objects.create(name="Dummy", slug="dummy")
     event = Event.objects.create(
-        organizer=o, name='Dummy', slug='dummy', plugins='pretix_computop',
-        date_from=now(), live=True
+        organizer=o,
+        name="Dummy",
+        slug="dummy",
+        plugins="pretix_computop",
+        date_from=now(),
+        live=True,
     )
     o1 = Order.objects.create(
-        code='FOOBAR', event=event, email='dummy@dummy.test',
+        code="FOOBAR",
+        event=event,
+        email="dummy@dummy.test",
         status=Order.STATUS_PAID,
-        datetime=now(), expires=now() + timedelta(days=10),
-        total=Decimal('13.37'),
+        datetime=now(),
+        expires=now() + timedelta(days=10),
+        total=Decimal("13.37"),
         sales_channel=o.sales_channels.get(identifier="web"),
     )
     p = o1.payments.create(
         amount=o1.total,
-        provider='computop',
+        provider="computop",
         state=OrderPayment.PAYMENT_STATE_CONFIRMED,
-        info=json.dumps({
-        })
+        info=json.dumps({}),
     )
     return event, o1, p
 
@@ -38,7 +44,7 @@ def env():
 def test_webhook_all_good(env, client):
     order = env[1]
     r = client.post(
-        '/dummy/dummy/computop/notify/{}/{}/{}/'.format(
+        "/dummy/dummy/computop/notify/{}/{}/{}/".format(
             order.code,
             order.tagged_secret("plugins:pretix_computop:notify"),
             env[2].pk,
@@ -49,7 +55,7 @@ def test_webhook_all_good(env, client):
         # content type does not have a charset and should be always treated
         # as UTF-8.
         # Therefore, Django would crash out by default...
-        content_type='application/x-www-form-urlencoded; charset=iso-8859-1'
+        content_type="application/x-www-form-urlencoded; charset=iso-8859-1",
     )
     assert r.status_code == 200
 
