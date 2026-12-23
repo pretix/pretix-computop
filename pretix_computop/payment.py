@@ -2,11 +2,8 @@ import importlib
 import logging
 import requests
 import urllib
-from base64 import b16decode, b16encode
 from collections import OrderedDict
-from Crypto.Cipher import Blowfish
 from Crypto.Hash import HMAC, SHA256
-from Crypto.Util import Padding
 from decimal import Decimal
 from django import forms
 from django.conf import settings
@@ -22,6 +19,8 @@ from pretix.base.payment import BasePaymentProvider, PaymentException, WalletQue
 from pretix.base.settings import SettingsSandbox
 from pretix.multidomain.urlreverse import build_absolute_uri
 from urllib.parse import parse_qsl, urlencode
+
+from pretix_computop.crypt import decrypt, encrypt
 
 logger = logging.getLogger("pretix_computop")
 
@@ -323,19 +322,12 @@ class ComputopMethod(BasePaymentProvider):
 
     def _encrypt(self, plaintext):
         key = self.settings.get("blowfish_password").encode("UTF-8")
-        cipher = Blowfish.new(key, Blowfish.MODE_ECB)
-        bs = Blowfish.block_size
-        padded_text = Padding.pad(plaintext.encode("UTF-8"), bs)
-        encrypted_text = cipher.encrypt(padded_text)
-        return b16encode(encrypted_text).decode(), len(plaintext)
+        return encrypt(key, plaintext)
 
     def _decrypt(self, ciphertext):
         key = self.settings.get("blowfish_password").encode("UTF-8")
-        cipher = Blowfish.new(key, Blowfish.MODE_ECB)
-        bs = Blowfish.block_size
-        ciphertext_bytes = b16decode(ciphertext)
         try:
-            decrypted_text = cipher.decrypt(ciphertext_bytes)
+            decrypted_text = decrypt(key, ciphertext)
         except (TypeError, ValueError) as e:
             logger.exception(e)
             raise PaymentException(
@@ -344,13 +336,8 @@ class ComputopMethod(BasePaymentProvider):
                     "in touch with us if this problem persists."
                 )
             )
-        try:
-            unpadded_text = Padding.unpad(decrypted_text, bs)
-        except ValueError:
-            unpadded_text = (
-                decrypted_text.rstrip()
-            )  # sometimes bs and padding are wrong, we strip ending spaces then
-        return unpadded_text.decode("UTF-8")
+
+        return decrypted_text
 
     def _calculate_hmac(
         self, payment_id="", transaction_id="", amount_or_status="", currency_or_code=""
